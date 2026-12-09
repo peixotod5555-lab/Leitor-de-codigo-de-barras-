@@ -4,17 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15191e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leitor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Leitor de equipamentos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
   --bg:#e9ecef; --panel:#ffffff; --ink:#15191e; --muted:#5b6672; --line:#cfd5db;
   --accent:#1f5fd9; --accent-ink:#ffffff;
   --ok:#1e8e4e; --ok-bg:#dff3e7; --warn:#a86a00; --warn-bg:#fdf0d2; --bad:#c0392b; --bad-bg:#fbe0dc;
-  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#0f1317; --panel:#181d23; --ink:#e8ecef; --muted:#97a3af; --line:#2b333b;
@@ -22,24 +26,25 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:1040px;margin:0 auto;padding:12px 14px 40px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 12px;flex-wrap:wrap}
 h1{font-size:1.15rem;margin:0;font-weight:600}
+.sub{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:.85rem}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .pill.ok .dot{background:var(--ok)} .pill.off .dot{background:var(--warn)} .pill.erro .dot{background:var(--bad)}
 nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
 nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;padding:11px 8px;border-radius:9px;cursor:pointer}
 nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
 .grid{display:grid;gap:14px}
 @media(min-width:860px){.grid.two{grid-template-columns:1.15fr 1fr}}
 h2{font-size:1rem;margin:0 0 10px;font-weight:600}
 label{display:block;font-size:.88rem;font-weight:500;margin:12px 0 4px}
-.hint{color:var(--muted);font-size:.82rem;margin:4px 0 0}
-input[type=text],input[type=url],input[type=password],input[type=search]{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+input[type=text],input[type=search]{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{font:inherit;font-weight:500;padding:11px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -47,8 +52,8 @@ input[type=text],input[type=url],input[type=password],input[type=search]{width:1
 .check{display:flex;gap:10px;align-items:center;margin:12px 0 0;font-size:.95rem;font-weight:400}
 .check input{width:20px;height:20px}
 .hidden{display:none!important}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 
-/* resultado da leitura */
 #resultado{border-left:8px solid var(--line);min-height:150px}
 #resultado.ok{border-left-color:var(--ok);background:var(--ok-bg)}
 #resultado.warn{border-left-color:var(--warn);background:var(--warn-bg)}
@@ -66,7 +71,11 @@ ul.lista li:last-child{border-bottom:0}
 .tag{font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;align-self:flex-start}
 .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.warn{background:var(--warn-bg);color:var(--warn)} .tag.bad{background:var(--bad-bg);color:var(--bad)}
 
-/* resumo */
+ul.planilhas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;max-height:340px;overflow:auto}
+ul.planilhas button{width:100%;text-align:left;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+ul.planilhas button[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+ul.planilhas small{color:var(--muted);white-space:nowrap}
+
 .tbl{width:100%;border-collapse:collapse;font-size:.92rem}
 .tbl th{text-align:left;font-weight:600;padding:8px 6px;border-bottom:2px solid var(--line);color:var(--muted);font-size:.82rem}
 .tbl td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -75,14 +84,21 @@ ul.lista li:last-child{border-bottom:0}
 .bar i{display:block;height:100%;background:var(--accent)}
 .bar i.full{background:var(--ok)} .bar i.over{background:var(--bad)}
 .scroll{overflow-x:auto}
+.cols{display:grid;gap:14px;max-width:680px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-size:.92rem;max-width:90vw;z-index:20}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Leitor de equipamentos</h1>
-    <span id="status" class="pill"><span class="dot"></span><span id="statusTxt">Não configurado</span></span>
+    <div>
+      <h1>Leitor de equipamentos</h1>
+      <div id="planilhaNome" class="sub">Nenhuma planilha escolhida</div>
+    </div>
+    <div class="row">
+      <button id="btnInstalarTopo" class="btn hidden" type="button">Instalar app</button>
+      <span id="status" class="pill"><span class="dot"></span><span id="statusTxt">Entre com Google</span></span>
+    </div>
   </header>
 
   <nav role="tablist" aria-label="Seções">
@@ -90,6 +106,11 @@ ul.lista li:last-child{border-bottom:0}
     <button role="tab" data-tab="resumo" aria-selected="false">Resumo</button>
     <button role="tab" data-tab="config" aria-selected="false">Configurações</button>
   </nav>
+
+  <div id="aviso" class="banner hidden">
+    <span id="avisoTxt">Entre com sua conta Google para continuar.</span>
+    <button id="btnAviso" class="btn primary" type="button">Entrar</button>
+  </div>
 
   <!-- LER -->
   <section id="tab-ler" class="grid two">
@@ -102,15 +123,13 @@ ul.lista li:last-child{border-bottom:0}
       <div class="card">
         <h2>Leitor USB ou Bluetooth</h2>
         <form id="formManual" class="row" autocomplete="off">
-          <input id="manual" type="text" placeholder="Leia o código ou digite aqui" aria-label="Código" inputmode="text" style="flex:1;min-width:200px">
+          <input id="manual" type="text" placeholder="Leia o código ou digite aqui" aria-label="Código" style="flex:1;min-width:200px">
           <button class="btn primary" type="submit">Registrar</button>
         </form>
         <p class="hint">Leitores que funcionam como teclado são reconhecidos nesta tela, mesmo sem clicar no campo.</p>
 
         <h2 style="margin-top:18px">Câmera</h2>
-        <div class="row">
-          <button id="btnCam" class="btn" type="button">Ligar câmera</button>
-        </div>
+        <div class="row"><button id="btnCam" class="btn" type="button">Ligar câmera</button></div>
         <div id="reader"></div>
       </div>
     </div>
@@ -154,46 +173,58 @@ ul.lista li:last-child{border-bottom:0}
 
   <!-- CONFIG -->
   <section id="tab-config" class="hidden">
-    <div class="card" style="max-width:640px">
-      <h2>Conexão com o Google Sheets</h2>
-      <label for="cUrl">URL do app da Web (Apps Script)</label>
-      <input id="cUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
-      <label for="cToken">Senha (se definida no script)</label>
-      <input id="cToken" type="password" autocomplete="off">
-      <label for="cSheet">Planilha (link ou ID)</label>
-      <input id="cSheet" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off">
-      <div class="row" style="margin-top:12px">
-        <button id="btnAbas" class="btn" type="button">Carregar abas</button>
-        <button id="btnPreparar" class="btn" type="button">Criar abas</button>
-        <button id="btnTestar" class="btn" type="button">Testar conexão</button>
+    <div class="cols">
+      <div class="card">
+        <h2>Conta Google</h2>
+        <p id="contaInfo" class="hint" style="margin-top:0">Você ainda não entrou.</p>
+        <div class="row" style="margin-top:10px">
+          <button id="btnEntrar" class="btn primary" type="button">Entrar com Google</button>
+          <button id="btnTrocar" class="btn hidden" type="button">Trocar conta</button>
+          <button id="btnSair" class="btn hidden" type="button">Sair</button>
+        </div>
+        <p id="cfgAviso" class="hint"></p>
       </div>
-      <p id="cfgInfo" class="hint" aria-live="polite"></p>
 
-      <label for="cAbaEq">Aba da lista de equipamentos</label>
-      <input id="cAbaEq" type="text" list="listaAbas" autocomplete="off">
-      <label for="cAbaLe">Aba das leituras</label>
-      <input id="cAbaLe" type="text" list="listaAbas" autocomplete="off">
-      <datalist id="listaAbas"></datalist>
+      <div class="card" id="cardPlanilha">
+        <h2>Planilha</h2>
+        <p class="hint" style="margin-top:0">Escolha a planilha da lista. O app usa a aba <b>Lista</b> (código, equipamento, quantidade total) e grava as leituras na aba <b>Leitura recebida</b>.</p>
+        <div class="row" style="margin-top:10px">
+          <input id="plFiltro" type="search" placeholder="Buscar planilha" style="flex:1;min-width:180px">
+          <button id="btnPlAtualizar" class="btn" type="button">Atualizar lista</button>
+        </div>
+        <p id="plInfo" class="hint" aria-live="polite"></p>
+        <ul id="plLista" class="planilhas"></ul>
 
-      <h2 style="margin-top:22px">Este aparelho</h2>
-      <label for="cDisp">Nome do aparelho</label>
-      <input id="cDisp" type="text" autocomplete="off">
-      <label for="cUser">Quem está lendo</label>
-      <input id="cUser" type="text" autocomplete="off">
-      <label class="check"><input id="cSom" type="checkbox"> Tocar som a cada leitura</label>
-      <label class="check"><input id="cVib" type="checkbox"> Vibrar a cada leitura (Android)</label>
-
-      <div class="row" style="margin-top:20px">
-        <button id="btnSalvar" class="btn primary" type="button">Salvar configurações</button>
-        <button id="btnFila" class="btn" type="button">Limpar fila offline</button>
+        <label for="cPasta">Pasta do Drive (opcional, link ou ID)</label>
+        <input id="cPasta" type="text" placeholder="https://drive.google.com/drive/folders/..." autocomplete="off">
+        <p class="hint">Se ficar vazio, usa a pasta definida em config.js. Sem nenhuma pasta, lista as planilhas mais recentes da conta.</p>
+        <div class="row" style="margin-top:10px"><button id="btnPasta" class="btn" type="button">Usar esta pasta</button></div>
       </div>
-      <p id="filaInfo" class="hint"></p>
+
+      <div class="card">
+        <h2>Este aparelho</h2>
+        <label for="cDisp">Nome do aparelho</label>
+        <input id="cDisp" type="text" autocomplete="off">
+        <label class="check"><input id="cSom" type="checkbox"> Tocar som a cada leitura</label>
+        <label class="check"><input id="cVib" type="checkbox"> Vibrar a cada leitura (Android)</label>
+        <p class="hint">O campo "Usuário" da planilha é preenchido com o e-mail da conta Google.</p>
+        <div class="row" style="margin-top:14px"><button id="btnSalvar" class="btn primary" type="button">Salvar</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Aplicativo</h2>
+        <div class="row"><button id="btnInstalar" class="btn primary hidden" type="button">Instalar no aparelho</button></div>
+        <p id="instInfo" class="hint"></p>
+        <p id="filaInfo" class="hint"></p>
+        <div class="row" style="margin-top:8px"><button id="btnFila" class="btn" type="button">Limpar fila offline</button></div>
+      </div>
     </div>
   </section>
 </div>
 <div id="toast" class="hidden" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="html5-qrcode.min.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -207,6 +238,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
+const enc = encodeURIComponent;
 function aparelhoPadrao() {
   const ua = navigator.userAgent;
   if (/iPhone|iPad/.test(ua)) return "iPhone/iPad";
@@ -215,23 +247,33 @@ function aparelhoPadrao() {
   if (/Mac/.test(ua)) return "Mac";
   return "Navegador";
 }
-let cfg = Object.assign(
-  { url: "", token: "", sheetId: "", abaEquip: "Equipamentos", abaLeituras: "Leituras", dispositivo: aparelhoPadrao(), usuario: "", som: true, vibrar: true },
-  LS.get("cfg", {})
-);
-let fila = LS.get("fila", []);
-let sessao = [];
-let ultimo = { codigo: "", t: 0 };
-let ultimaLeitura = null;
-let abaAtual = "ler";
+
+/* ---------- configuração e estado ---------- */
+const CF = window.APP_CONFIG || {};
+const ABA_L = CF.ABA_LISTA || "Lista";
+const ABA_R = CF.ABA_LEITURA || "Leitura recebida";
+const ESC_SHEETS = "https://www.googleapis.com/auth/spreadsheets";
+const ESC_DRIVE = "https://www.googleapis.com/auth/drive.metadata.readonly";
+const SCOPE = "openid https://www.googleapis.com/auth/userinfo.email " + ESC_SHEETS + " " + ESC_DRIVE;
+const SHEETS = "https://sheets.googleapis.com/v4/spreadsheets";
+
+let cfg = Object.assign({ planilhaId: "", planilhaNome: "", pastaId: "", dispositivo: aparelhoPadrao(), som: true, vibrar: true }, LS.get("cfg2", {}));
+let auth = Object.assign({ token: "", exp: 0, email: "" }, LS.get("auth2", {}));
+let fila = LS.get("fila2", []);
+let meta = null;            // { abas: Map(titulo -> gid) }
+let cache = null;           // { mapa: Map, counts: Map, t }
+let sessao = [], ultimo = { codigo: "", t: 0 }, ultimaLeitura = null, abaAtual = "ler";
+let planilhas = null;
+
+class ApiError extends Error { constructor(m, status) { super(m); this.status = status; } }
+class AuthError extends Error {}
+const tokenValido = () => !!auth.token && Date.now() < auth.exp - 60000;
+const ehRede = e => !(e instanceof AuthError) && !(e instanceof ApiError && e.status !== 429 && e.status !== 503);
 
 /* ---------- utilidades ---------- */
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
-  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add("hidden"), 3500);
-}
-function setStatus(tipo, texto) {
-  $("#status").className = "pill " + tipo; $("#statusTxt").textContent = texto;
+  clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add("hidden"), 4000);
 }
 let audioCtx;
 function beep(tipo) {
@@ -249,153 +291,292 @@ function beep(tipo) {
     });
   } catch {}
 }
-
-/* ---------- API ---------- */
-class ApiError extends Error {}
-async function api(action, extra = {}) {
-  if (!cfg.url) throw new ApiError("Informe a URL do Apps Script nas Configurações.");
-  const body = JSON.stringify(Object.assign(
-    { action, token: cfg.token, sheetId: cfg.sheetId, abaEquip: cfg.abaEquip, abaLeituras: cfg.abaLeituras }, extra));
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25000);
-  let resp;
-  try {
-    resp = await fetch(cfg.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: ctrl.signal });
-  } finally { clearTimeout(timer); }
-  let json;
-  try { json = await resp.json(); } catch { throw new ApiError("Resposta inválida. Confira a URL e se a implantação está como \u201cQualquer pessoa\u201d."); }
-  if (!json.ok) throw new ApiError(json.erro || "Erro desconhecido.");
-  return json;
+const nk = c => { const k = String(c == null ? "" : c).trim().toLowerCase(); return /^\d+$/.test(k) ? k.replace(/^0+(?=\d)/, "") : k; };
+const txt = s => "'" + String(s == null ? "" : s);   // força texto na planilha (evita fórmulas e perda de zeros à esquerda)
+const p2 = n => String(n).padStart(2, "0");
+function fmtData(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+}
+function msgErro(e) {
+  if (e instanceof AuthError) return e.message;
+  if (e instanceof ApiError) {
+    if (/Unable to parse range|not found/i.test(e.message) && e.status === 400) return `Não achei as abas “${ABA_L}” e “${ABA_R}” nesta planilha.`;
+    if (e.status === 403) return "Sem permissão para esta planilha ou pasta.";
+    if (e.status === 404) return "Planilha ou pasta não encontrada.";
+    if (e.status === 429) return "Muitas leituras seguidas. Aguarde um instante.";
+    return e.message;
+  }
+  return "Sem conexão.";
 }
 
-/* ---------- resultado ---------- */
+/* ---------- login Google ---------- */
+function carregarGIS() {
+  return new Promise((res, rej) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return res();
+    let s = document.getElementById("gis");
+    if (!s) { s = document.createElement("script"); s.id = "gis"; s.src = "https://accounts.google.com/gsi/client"; s.async = true; document.head.append(s); }
+    s.addEventListener("load", () => res());
+    s.addEventListener("error", () => { s.remove(); rej(new Error("offline")); });
+  });
+}
+let pedido = null;
+function pedirToken(prompt) {
+  if (pedido) return pedido;
+  pedido = (async () => {
+    if (!CF.CLIENT_ID || CF.CLIENT_ID.includes("COLE-AQUI")) throw new AuthError("Falta colocar o CLIENT_ID no arquivo config.js.");
+    try { await carregarGIS(); } catch { throw new TypeError("offline"); }
+    return await new Promise((resolve, reject) => {
+      const tc = google.accounts.oauth2.initTokenClient({
+        client_id: CF.CLIENT_ID, scope: SCOPE, hint: auth.email || undefined,
+        callback: resp => {
+          if (resp.error) return reject(new AuthError("Login não concluído (" + resp.error + ")."));
+          if (!google.accounts.oauth2.hasGrantedAllScopes(resp, ESC_SHEETS, ESC_DRIVE))
+            return reject(new AuthError("Marque todas as permissões que o Google pede, senão o app não consegue ler e gravar a planilha."));
+          auth.token = resp.access_token; auth.exp = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
+          LS.set("auth2", auth); resolve(auth.token);
+        },
+        error_callback: e => reject(new AuthError(
+          e.type === "popup_closed" ? "A janela de login foi fechada." :
+          e.type === "popup_failed_to_open" ? "O navegador bloqueou a janela de login. Toque em Entrar." : "Falha no login."))
+      });
+      tc.requestAccessToken({ prompt: prompt || "" });
+    });
+  })().finally(() => { pedido = null; });
+  return pedido;
+}
+async function garantirToken() { if (!tokenValido()) await pedirToken(""); }
+async function gfetch(url, opts = {}, repetiu = false) {
+  await garantirToken();
+  const r = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ Authorization: "Bearer " + auth.token, "Content-Type": "application/json" }, opts.headers || {}) }));
+  if (r.status === 401 && !repetiu) { auth.exp = 0; return gfetch(url, opts, true); }
+  if (!r.ok) {
+    let m = ""; try { m = (await r.json()).error.message; } catch {}
+    throw new ApiError(m || ("Erro " + r.status), r.status);
+  }
+  return r.json();
+}
+async function carregarEmail() {
+  try { const u = await gfetch("https://www.googleapis.com/oauth2/v3/userinfo"); auth.email = u.email || auth.email; LS.set("auth2", auth); } catch {}
+}
+async function entrar(trocar) {
+  try {
+    await pedirToken(trocar ? "select_account" : "");
+    await carregarEmail();
+    renderConta(); atualizarStatus();
+    meta = null; cache = null;
+    await carregarPlanilhas();
+    if (cfg.planilhaId) prepararPlanilha().catch(() => {});
+    enviarFila();
+  } catch (e) { toast(msgErro(e)); atualizarStatus(); }
+}
+function sair() {
+  try { if (auth.token && window.google) google.accounts.oauth2.revoke(auth.token, () => {}); } catch {}
+  auth = { token: "", exp: 0, email: "" }; LS.set("auth2", auth);
+  planilhas = null; meta = null; cache = null;
+  renderConta(); renderPlanilhas(); atualizarStatus();
+}
+
+/* ---------- planilhas (Drive) ---------- */
+function idPasta(v) { const m = String(v || "").match(/folders\/([a-zA-Z0-9_-]+)/); return m ? m[1] : String(v || "").trim(); }
+async function listarPlanilhas() {
+  const pasta = cfg.pastaId || CF.PASTA_ID || "";
+  let q = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+  if (pasta) q += ` and '${pasta.replace(/'/g, "")}' in parents`;
+  const u = "https://www.googleapis.com/drive/v3/files?" + new URLSearchParams({
+    q, fields: "files(id,name,modifiedTime)", orderBy: "modifiedTime desc", pageSize: "100",
+    supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+  });
+  return (await gfetch(u)).files || [];
+}
+async function carregarPlanilhas() {
+  if (!tokenValido()) { renderPlanilhas(); return; }
+  $("#plInfo").textContent = "Carregando planilhas\u2026";
+  try { planilhas = await listarPlanilhas(); renderPlanilhas(); }
+  catch (e) { $("#plInfo").textContent = msgErro(e); }
+}
+function renderPlanilhas() {
+  const ul = $("#plLista"); ul.replaceChildren();
+  if (!planilhas) { $("#plInfo").textContent = auth.email ? "" : "Entre com sua conta Google para ver as planilhas."; return; }
+  const q = $("#plFiltro").value.trim().toLowerCase();
+  const lista = planilhas.filter(p => !q || p.name.toLowerCase().includes(q));
+  $("#plInfo").textContent = lista.length ? `${lista.length} planilha(s) encontrada(s).` : "Nenhuma planilha encontrada nesta pasta.";
+  lista.forEach(p => {
+    const b = h("button", { type: "button" }, h("span", {}, p.name), h("small", {}, new Date(p.modifiedTime).toLocaleDateString("pt-BR")));
+    if (p.id === cfg.planilhaId) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => escolherPlanilha(p));
+    ul.append(h("li", {}, b));
+  });
+}
+async function metaPlanilha(id) {
+  const r = await gfetch(`${SHEETS}/${id}?fields=sheets.properties(sheetId,title)`);
+  return { abas: new Map((r.sheets || []).map(s => [s.properties.title, s.properties.sheetId])) };
+}
+async function criarAbas(id, faltam) {
+  await gfetch(`${SHEETS}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: faltam.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })) }) });
+  const data = [];
+  if (faltam.includes(ABA_L)) data.push({ range: `'${ABA_L}'!A1:C1`, values: [["Código", "Equipamento", "Quantidade total"]] });
+  if (faltam.includes(ABA_R)) data.push({ range: `'${ABA_R}'!A1:F1`, values: [["Data/Hora", "Código", "Equipamento", "Situação", "Dispositivo", "Usuário"]] });
+  await gfetch(`${SHEETS}/${id}/values:batchUpdate`, { method: "POST", body: JSON.stringify({ valueInputOption: "RAW", data }) });
+}
+async function escolherPlanilha(p) {
+  $("#plInfo").textContent = `Abrindo \u201c${p.name}\u201d\u2026`;
+  try {
+    let m = await metaPlanilha(p.id);
+    const faltam = [ABA_L, ABA_R].filter(t => !m.abas.has(t));
+    if (faltam.length) {
+      if (!confirm(`A planilha “${p.name}” não tem a(s) aba(s): ${faltam.join(", ")}.\n\nCriar agora?`)) { renderPlanilhas(); return; }
+      await criarAbas(p.id, faltam); m = await metaPlanilha(p.id);
+    }
+    cfg.planilhaId = p.id; cfg.planilhaNome = p.name; LS.set("cfg2", cfg);
+    meta = m; cache = null;
+    await atualizarCache();
+    renderPlanilhas(); atualizarStatus();
+    toast(`Planilha “${p.name}” pronta.`);
+    showTab("ler");
+  } catch (e) { $("#plInfo").textContent = msgErro(e); }
+}
+async function prepararPlanilha() {
+  if (!cfg.planilhaId) return;
+  if (!meta) meta = await metaPlanilha(cfg.planilhaId);
+  if (!cache) await atualizarCache();
+}
+
+/* ---------- leitura da planilha (lista e contagens) ---------- */
+async function atualizarCache() {
+  const q = new URLSearchParams();
+  q.append("ranges", `'${ABA_L}'!A2:C`); q.append("ranges", `'${ABA_R}'!B2:B`);
+  const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values:batchGet?${q}`);
+  const mapa = new Map(), counts = new Map();
+  ((r.valueRanges[0] || {}).values || []).forEach(l => {
+    const cod = String(l[0] == null ? "" : l[0]).trim(); if (!cod) return;
+    mapa.set(nk(cod), { codigo: cod, nome: String(l[1] || "").trim(), total: Number(String(l[2] || "0").replace(",", ".")) || 0 });
+  });
+  ((r.valueRanges[1] || {}).values || []).forEach(l => { const k = nk(l[0]); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
+  cache = { mapa, counts, t: Date.now() };
+}
+
+/* ---------- gravar leitura ---------- */
+async function gravar(item) {
+  if (!cfg.planilhaId) throw new AuthError("Escolha a planilha nas Configurações.");
+  if (!cache || Date.now() - cache.t > 10000) {
+    try { await atualizarCache(); }
+    catch (e) { if (!cache || e instanceof AuthError || (e instanceof ApiError && e.status !== 429 && e.status !== 503)) throw e; }
+  }
+  const k = nk(item.codigo), it = cache.mapa.get(k), lidos = (cache.counts.get(k) || 0) + 1;
+  let sit = "OK";
+  if (!it) sit = "Não cadastrado"; else if (it.total && lidos > it.total) sit = "Acima do total";
+  const linha = [fmtData(item.ts), txt(item.codigo), txt(it ? it.nome : ""), sit, txt(cfg.dispositivo), txt(auth.email)];
+  const rr = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A:F`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: JSON.stringify({ values: [linha] }) });
+  const m = /!A(\d+)/.exec((rr.updates || {}).updatedRange || "");
+  cache.counts.set(k, lidos);
+  return { linha: m ? +m[1] : null, codigo: item.codigo, equipamento: it ? it.nome : "", situacao: sit, lidos, total: it ? it.total : null };
+}
+
 function mostrar(classe, nome, cod, cont, sit) {
   const el = $("#resultado");
   el.className = "card " + classe;
   el.replaceChildren(
-    h("div", { class: "nome" }, nome),
-    cod ? h("div", { class: "cod" }, cod) : "",
-    cont ? h("div", { class: "cont" }, cont) : "",
-    sit ? h("span", { class: "sit" }, sit) : ""
-  );
+    h("div", { class: "nome" }, nome), cod ? h("div", { class: "cod" }, cod) : "",
+    cont ? h("div", { class: "cont" }, cont) : "", sit ? h("span", { class: "sit" }, sit) : "");
 }
-function classeSituacao(s) { return s === "OK" ? "ok" : s === "Acima do total" ? "bad" : "warn"; }
-
-function addSessao(item) {
-  sessao.unshift(item); sessao = sessao.slice(0, 40); renderSessao();
-}
+const classeSit = s => s === "OK" || s === "Enviado" ? "ok" : s === "Acima do total" ? "bad" : "warn";
+function addSessao(i) { sessao.unshift(i); sessao = sessao.slice(0, 40); renderSessao(); }
 function renderSessao() {
   const ul = $("#sessao"); ul.replaceChildren();
-  sessao.forEach(i => {
-    ul.append(h("li", {},
-      h("div", {}, h("div", {}, i.nome || "Não cadastrado"), h("div", { class: "mono" }, i.codigo)),
-      h("span", { class: "tag " + (i.fila ? "warn" : classeSituacao(i.situacao)) }, i.fila ? "Na fila" : i.situacao)));
-  });
+  sessao.forEach(i => ul.append(h("li", {},
+    h("div", {}, h("div", {}, i.nome || "Não cadastrado"), h("div", { class: "mono" }, i.codigo)),
+    h("span", { class: "tag " + (i.fila ? "warn" : classeSit(i.situacao)) }, i.fila ? "Na fila" : i.situacao))));
   $("#sessaoVazia").classList.toggle("hidden", sessao.length > 0);
   $("#btnDesfazer").disabled = !(ultimaLeitura && ultimaLeitura.linha);
 }
 
-/* ---------- registrar leitura ---------- */
 async function registrar(codigo, origem) {
   codigo = String(codigo || "").trim();
   if (!codigo) return;
   const agora = Date.now();
-  const janela = origem === "camera" ? 2500 : 400;
-  if (codigo === ultimo.codigo && agora - ultimo.t < janela) return;
+  if (codigo === ultimo.codigo && agora - ultimo.t < (origem === "camera" ? 2500 : 400)) return;
   ultimo = { codigo, t: agora };
-
-  if (!cfg.url) { showTab("config"); toast("Configure a URL do Apps Script primeiro."); return; }
+  if (!auth.email && !auth.token) { showTab("config"); toast("Entre com sua conta Google primeiro."); return; }
+  if (!cfg.planilhaId) { showTab("config"); toast("Escolha a planilha primeiro."); return; }
   mostrar("", "Enviando\u2026", codigo);
   try {
-    const r = await api("ler", { codigo, dispositivo: cfg.dispositivo, usuario: cfg.usuario, ts: new Date(agora).toISOString() });
+    const r = await gravar({ codigo, ts: agora });
     ultimaLeitura = { linha: r.linha, codigo: r.codigo };
-    const cont = r.total != null ? `Lidos ${r.lidos} de ${r.total}` : `Lidos ${r.lidos}`;
-    mostrar(classeSituacao(r.situacao), r.equipamento || "Código não cadastrado", r.codigo, cont, r.situacao);
+    mostrar(classeSit(r.situacao), r.equipamento || "Código não cadastrado", r.codigo,
+      r.total != null ? `Lidos ${r.lidos} de ${r.total}` : `Lidos ${r.lidos}`, r.situacao);
     beep(r.situacao === "OK" ? "ok" : "warn");
     addSessao({ codigo: r.codigo, nome: r.equipamento, situacao: r.situacao });
-    setStatus("ok", "Conectado");
+    atualizarStatus();
     if (fila.length) enviarFila();
   } catch (e) {
-    if (e instanceof ApiError) {
-      mostrar("bad", "Não registrado", codigo, e.message);
-      beep("bad"); setStatus("erro", "Erro");
+    if (ehRede(e) || e instanceof AuthError) {
+      fila.push({ codigo, ts: agora }); LS.set("fila2", fila); ultimaLeitura = null;
+      const motivo = e instanceof AuthError ? "Sessão expirada: toque em Entrar para enviar." : "Será enviado quando a conexão voltar.";
+      mostrar("warn", "Guardado no aparelho", codigo, motivo);
+      beep("fila"); addSessao({ codigo, nome: "", situacao: "", fila: true });
     } else {
-      fila.push({ codigo, ts: agora }); LS.set("fila", fila); atualizarFila();
-      ultimaLeitura = null;
-      mostrar("warn", "Sem conexão: guardado no aparelho", codigo, "Será enviado quando a conexão voltar.");
-      beep("fila");
-      addSessao({ codigo, nome: "", situacao: "", fila: true });
+      mostrar("bad", "Não registrado", codigo, msgErro(e)); beep("bad");
     }
+    atualizarStatus();
   }
 }
 
 let enviando = false;
 async function enviarFila() {
-  if (enviando || !fila.length || !cfg.url) return;
+  if (enviando || !fila.length || !cfg.planilhaId || !tokenValido()) return;
   enviando = true;
   try {
-    while (fila.length) {
-      const it = fila[0];
-      await api("ler", { codigo: it.codigo, dispositivo: cfg.dispositivo, usuario: cfg.usuario, ts: new Date(it.ts).toISOString() });
-      fila.shift(); LS.set("fila", fila); atualizarFila();
-    }
+    while (fila.length) { await gravar(fila[0]); fila.shift(); LS.set("fila2", fila); }
     toast("Leituras guardadas foram enviadas.");
     sessao.forEach(i => { if (i.fila) { i.fila = false; i.situacao = "Enviado"; } }); renderSessao();
-    setStatus("ok", "Conectado");
-  } catch (e) {
-    setStatus(e instanceof ApiError ? "erro" : "off", e instanceof ApiError ? "Erro" : "Sem conexão");
-  } finally { enviando = false; }
-}
-function atualizarFila() {
-  $("#filaInfo").textContent = fila.length ? `${fila.length} leitura(s) aguardando envio.` : "Nenhuma leitura aguardando envio.";
-  if (fila.length) setStatus("off", `Fila: ${fila.length}`);
+  } catch {} finally { enviando = false; atualizarStatus(); }
 }
 
 $("#btnDesfazer").addEventListener("click", async () => {
   if (!ultimaLeitura) return;
   try {
-    await api("desfazer", ultimaLeitura);
-    toast("Última leitura desfeita.");
-    mostrar("", "Leitura desfeita", ultimaLeitura.codigo);
+    if (!meta) meta = await metaPlanilha(cfg.planilhaId);
+    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!B${ultimaLeitura.linha}`)}`);
+    const atual = ((v.values || [])[0] || [])[0];
+    if (nk(atual) !== nk(ultimaLeitura.codigo)) throw new ApiError("A planilha mudou; não foi possível desfazer.");
+    await gfetch(`${SHEETS}/${cfg.planilhaId}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: meta.abas.get(ABA_R), dimension: "ROWS", startIndex: ultimaLeitura.linha - 1, endIndex: ultimaLeitura.linha } } }] }) });
+    const k = nk(ultimaLeitura.codigo);
+    if (cache) cache.counts.set(k, Math.max(0, (cache.counts.get(k) || 1) - 1));
+    toast("Última leitura desfeita."); mostrar("", "Leitura desfeita", ultimaLeitura.codigo);
     sessao.shift(); ultimaLeitura = null; renderSessao();
-  } catch (e) { toast(e.message || "Sem conexão."); }
+  } catch (e) { toast(msgErro(e)); }
 });
 
-/* ---------- entrada: campo manual + leitor que age como teclado ---------- */
-$("#formManual").addEventListener("submit", ev => {
-  ev.preventDefault();
-  const v = $("#manual").value; $("#manual").value = ""; registrar(v, "teclado");
-});
+/* ---------- entrada: campo manual + leitor tipo teclado ---------- */
+$("#formManual").addEventListener("submit", ev => { ev.preventDefault(); const v = $("#manual").value; $("#manual").value = ""; registrar(v, "teclado"); });
 let buf = "", bufT = 0;
 document.addEventListener("keydown", ev => {
   if (abaAtual !== "ler") return;
   const tag = (ev.target.tagName || "").toLowerCase();
-  if (tag === "input" || tag === "select" || tag === "textarea" || tag === "button") return;
+  if (["input", "select", "textarea", "button"].includes(tag)) return;
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const agora = Date.now();
   if (agora - bufT > 120) buf = "";
   bufT = agora;
-  if (ev.key === "Enter") {
-    if (buf.length >= 3) { ev.preventDefault(); const c = buf; buf = ""; registrar(c, "teclado"); }
-    buf = ""; return;
-  }
+  if (ev.key === "Enter") { if (buf.length >= 3) { ev.preventDefault(); const c = buf; buf = ""; registrar(c, "teclado"); } buf = ""; return; }
   if (ev.key.length === 1) buf += ev.key;
 });
 
 /* ---------- câmera ---------- */
 let scanner = null, camLigada = false, wake = null;
 async function ligarCamera() {
-  if (!window.Html5Qrcode) { toast("Biblioteca da câmera não carregou. Verifique a internet."); return; }
+  if (!window.Html5Qrcode) { toast("Biblioteca da câmera não carregou."); return; }
   if (!isSecureContext) { toast("A câmera só funciona em endereço https."); return; }
   try {
     scanner = scanner || new Html5Qrcode("reader", { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
-    await scanner.start(
-      { facingMode: "environment" },
+    await scanner.start({ facingMode: "environment" },
       { fps: 12, qrbox: (w, hh) => ({ width: Math.floor(Math.min(w * 0.9, 380)), height: Math.floor(Math.min(hh * 0.6, 200)) }) },
-      txt => registrar(txt, "camera"), () => {});
+      t => registrar(t, "camera"), () => {});
     camLigada = true; $("#btnCam").textContent = "Desligar câmera";
     try { wake = await navigator.wakeLock.request("screen"); } catch {}
-  } catch (e) { toast("Não foi possível abrir a câmera. Permita o acesso nas configurações do navegador."); }
+  } catch { toast("Não foi possível abrir a câmera. Permita o acesso nas configurações do navegador."); }
 }
 async function desligarCamera() {
   try { if (scanner && camLigada) await scanner.stop(); } catch {}
@@ -404,112 +585,136 @@ async function desligarCamera() {
 }
 $("#btnCam").addEventListener("click", () => camLigada ? desligarCamera() : ligarCamera());
 
-/* ---------- abas ---------- */
+/* ---------- resumo ---------- */
+let ultimasLinhas = [];
+async function carregarResumo() {
+  if (!cfg.planilhaId) { $("#resumoInfo").textContent = "Escolha a planilha nas Configurações."; return; }
+  $("#resumoInfo").textContent = "Carregando\u2026";
+  try {
+    await atualizarCache();
+    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A2:D`)}`);
+    ultimasLinhas = (v.values || []).slice(-20).reverse();
+    renderResumo(); atualizarStatus();
+  } catch (e) { $("#resumoInfo").textContent = msgErro(e); }
+}
+function renderResumo() {
+  if (!cache) return;
+  const q = $("#filtro").value.trim().toLowerCase(), so = $("#soPendentes").checked;
+  const tb = $("#tbResumo"); tb.replaceChildren();
+  let totalUn = 0, lidosUn = 0;
+  const itens = [...cache.mapa.entries()].map(([k, i]) => ({ ...i, lidos: cache.counts.get(k) || 0 }));
+  itens.forEach(i => { totalUn += i.total; lidosUn += Math.min(i.lidos, i.total); });
+  itens.filter(i => (!q || (i.nome + " " + i.codigo).toLowerCase().includes(q)) && (!so || i.lidos < i.total)).forEach(i => {
+    const pct = i.total ? Math.min(100, Math.round(i.lidos / i.total * 100)) : 0;
+    const cls = i.lidos > i.total ? "over" : (i.total && i.lidos === i.total ? "full" : "");
+    tb.append(h("tr", {}, h("td", {}, i.nome || "(sem nome)"), h("td", { class: "mono" }, i.codigo),
+      h("td", { class: "num" }, `${i.lidos} / ${i.total}`, h("div", { class: "bar" }, h("i", { class: cls, style: `width:${pct}%` })))));
+  });
+  $("#resumoInfo").textContent = `${itens.length} itens cadastrados \u2022 ${lidosUn} de ${totalUn} unidades conferidas`;
+  const desc = [...cache.counts.entries()].filter(([k]) => !cache.mapa.has(k));
+  $("#cardDesc").classList.toggle("hidden", !desc.length);
+  const ld = $("#listaDesc"); ld.replaceChildren();
+  desc.forEach(([k, n]) => ld.append(h("li", {}, h("span", { class: "mono" }, k), h("span", { class: "tag warn" }, n + "x"))));
+  const lu = $("#listaUlt"); lu.replaceChildren();
+  ultimasLinhas.forEach(l => lu.append(h("li", {},
+    h("div", {}, h("div", {}, l[2] || "Não cadastrado"), h("div", { class: "mono" }, (l[1] || "") + " \u2022 " + (l[0] || ""))),
+    h("span", { class: "tag " + classeSit(l[3]) }, l[3] || ""))));
+}
+$("#btnAtualizar").addEventListener("click", carregarResumo);
+$("#filtro").addEventListener("input", renderResumo);
+$("#soPendentes").addEventListener("change", renderResumo);
+
+/* ---------- status, abas e configurações ---------- */
+function atualizarStatus() {
+  let tipo = "", texto = "Entre com Google";
+  const logado = tokenValido() || !!auth.email;
+  if (!navigator.onLine) { tipo = "off"; texto = "Sem conexão"; }
+  else if (!logado) { texto = "Entre com Google"; }
+  else if (!tokenValido()) { tipo = "off"; texto = "Sessão expirada"; }
+  else if (!cfg.planilhaId) { tipo = "off"; texto = "Escolha a planilha"; }
+  else { tipo = "ok"; texto = "Conectado"; }
+  if (fila.length) { tipo = "off"; texto = `Fila: ${fila.length}`; }
+  $("#status").className = "pill " + tipo; $("#statusTxt").textContent = texto;
+  $("#planilhaNome").textContent = cfg.planilhaNome ? "Planilha: " + cfg.planilhaNome : "Nenhuma planilha escolhida";
+
+  const aviso = $("#aviso");
+  if (!logado) { $("#avisoTxt").textContent = "Entre com sua conta Google para ler e gravar na planilha."; $("#btnAviso").textContent = "Entrar com Google"; aviso.classList.remove("hidden"); }
+  else if (!tokenValido() && navigator.onLine) { $("#avisoTxt").textContent = "A sessão expirou. As leituras ficam guardadas até você entrar de novo."; $("#btnAviso").textContent = "Entrar novamente"; aviso.classList.remove("hidden"); }
+  else aviso.classList.add("hidden");
+  $("#filaInfo").textContent = fila.length ? `${fila.length} leitura(s) aguardando envio.` : "Nenhuma leitura aguardando envio.";
+}
+function renderConta() {
+  const logado = !!auth.email || tokenValido();
+  $("#contaInfo").textContent = logado ? `Conectado como ${auth.email || "conta Google"}.` : "Você ainda não entrou.";
+  $("#btnEntrar").classList.toggle("hidden", logado && tokenValido());
+  $("#btnEntrar").textContent = logado ? "Entrar novamente" : "Entrar com Google";
+  $("#btnTrocar").classList.toggle("hidden", !logado);
+  $("#btnSair").classList.toggle("hidden", !logado);
+  $("#cfgAviso").textContent = (!CF.CLIENT_ID || CF.CLIENT_ID.includes("COLE-AQUI")) ? "Falta colocar o CLIENT_ID no arquivo config.js (veja as instruções de instalação)." : "";
+}
 function showTab(nome) {
   abaAtual = nome;
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === nome)));
   ["ler", "resumo", "config"].forEach(n => $("#tab-" + n).classList.toggle("hidden", n !== nome));
   if (nome !== "ler") desligarCamera();
   if (nome === "resumo") carregarResumo();
-  if (nome === "config") preencherConfig();
+  if (nome === "config") { preencherConfig(); if (tokenValido() && !planilhas) carregarPlanilhas(); }
   if (nome === "ler" && matchMedia("(pointer:fine)").matches) $("#manual").focus();
 }
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
-/* ---------- resumo ---------- */
-let dadosResumo = null;
-async function carregarResumo() {
-  if (!cfg.url) { $("#resumoInfo").textContent = "Configure a conexão primeiro."; return; }
-  $("#resumoInfo").textContent = "Carregando\u2026";
-  try { dadosResumo = await api("resumo"); renderResumo(); setStatus("ok", "Conectado"); }
-  catch (e) { $("#resumoInfo").textContent = e.message || "Sem conexão com a planilha."; }
-}
-function renderResumo() {
-  if (!dadosResumo) return;
-  const q = $("#filtro").value.trim().toLowerCase(), so = $("#soPendentes").checked;
-  const tb = $("#tbResumo"); tb.replaceChildren();
-  let totalUn = 0, lidosUn = 0;
-  dadosResumo.itens.forEach(i => { totalUn += i.total; lidosUn += Math.min(i.lidos, i.total || i.lidos); });
-  dadosResumo.itens
-    .filter(i => (!q || (i.nome + " " + i.codigo).toLowerCase().includes(q)) && (!so || i.lidos < i.total))
-    .forEach(i => {
-      const pct = i.total ? Math.min(100, Math.round(i.lidos / i.total * 100)) : 0;
-      const cls = i.lidos > i.total ? "over" : i.lidos === i.total && i.total ? "full" : "";
-      tb.append(h("tr", {},
-        h("td", {}, i.nome || "(sem nome)"),
-        h("td", { class: "mono" }, i.codigo),
-        h("td", { class: "num" }, `${i.lidos} / ${i.total}`, h("div", { class: "bar" }, h("i", { class: cls, style: `width:${pct}%` })))));
-    });
-  $("#resumoInfo").textContent = `${dadosResumo.itens.length} itens cadastrados \u2022 ${lidosUn} de ${totalUn} unidades conferidas`;
-
-  $("#cardDesc").classList.toggle("hidden", !dadosResumo.desconhecidos.length);
-  const ld = $("#listaDesc"); ld.replaceChildren();
-  dadosResumo.desconhecidos.forEach(d => ld.append(h("li", {}, h("span", { class: "mono" }, d.codigo), h("span", { class: "tag warn" }, d.lidos + "x"))));
-
-  const lu = $("#listaUlt"); lu.replaceChildren();
-  dadosResumo.ultimas.forEach(u => lu.append(h("li", {},
-    h("div", {}, h("div", {}, u.equipamento || "Não cadastrado"), h("div", { class: "mono" }, u.codigo + " \u2022 " + new Date(u.quando).toLocaleString("pt-BR"))),
-    h("span", { class: "tag " + classeSituacao(u.situacao) }, u.situacao))));
-}
-$("#btnAtualizar").addEventListener("click", carregarResumo);
-$("#filtro").addEventListener("input", renderResumo);
-$("#soPendentes").addEventListener("change", renderResumo);
-
-/* ---------- configurações ---------- */
 function preencherConfig() {
-  $("#cUrl").value = cfg.url; $("#cToken").value = cfg.token; $("#cSheet").value = cfg.sheetId;
-  $("#cAbaEq").value = cfg.abaEquip; $("#cAbaLe").value = cfg.abaLeituras;
-  $("#cDisp").value = cfg.dispositivo; $("#cUser").value = cfg.usuario;
-  $("#cSom").checked = cfg.som; $("#cVib").checked = cfg.vibrar;
-  atualizarFila();
+  $("#cDisp").value = cfg.dispositivo; $("#cSom").checked = cfg.som; $("#cVib").checked = cfg.vibrar;
+  $("#cPasta").value = cfg.pastaId || "";
+  renderConta(); renderPlanilhas(); atualizarStatus();
 }
-function lerCampos() {
-  cfg = {
-    url: $("#cUrl").value.trim(), token: $("#cToken").value, sheetId: $("#cSheet").value.trim(),
-    abaEquip: $("#cAbaEq").value.trim() || "Equipamentos", abaLeituras: $("#cAbaLe").value.trim() || "Leituras",
-    dispositivo: $("#cDisp").value.trim() || aparelhoPadrao(), usuario: $("#cUser").value.trim(),
-    som: $("#cSom").checked, vibrar: $("#cVib").checked
-  };
-  LS.set("cfg", cfg);
-}
-const info = t => { $("#cfgInfo").textContent = t; };
-$("#btnSalvar").addEventListener("click", () => { lerCampos(); info("Configurações salvas."); toast("Configurações salvas."); if (cfg.url) testar(true); });
-async function testar(silencioso) {
-  lerCampos(); info("Testando\u2026");
-  try {
-    const r = await api("ping");
-    info(r.planilha ? `Conectado à planilha \u201c${r.planilha}\u201d.` : "Script respondeu. Informe a planilha para testar o acesso a ela.");
-    setStatus("ok", "Conectado"); enviarFila();
-  } catch (e) { info(e.message || "Sem conexão."); setStatus("erro", "Erro"); }
-}
-$("#btnTestar").addEventListener("click", () => testar(false));
-$("#btnAbas").addEventListener("click", async () => {
-  lerCampos(); info("Carregando abas\u2026");
-  try {
-    const r = await api("abas");
-    const dl = $("#listaAbas"); dl.replaceChildren(...r.abas.map(a => h("option", { value: a })));
-    info(`Planilha \u201c${r.planilha}\u201d. Abas: ${r.abas.join(", ")}. Escolha abaixo nos campos de aba.`);
-    if (r.abas.length && !r.abas.includes(cfg.abaEquip)) $("#cAbaEq").value = "";
-    if (r.abas.length && !r.abas.includes(cfg.abaLeituras)) $("#cAbaLe").value = "";
-  } catch (e) { info(e.message || "Sem conexão."); }
+$("#btnSalvar").addEventListener("click", () => {
+  cfg.dispositivo = $("#cDisp").value.trim() || aparelhoPadrao(); cfg.som = $("#cSom").checked; cfg.vibrar = $("#cVib").checked;
+  LS.set("cfg2", cfg); toast("Salvo.");
 });
-$("#btnPreparar").addEventListener("click", async () => {
-  lerCampos(); info("Criando abas\u2026");
-  try { await api("preparar"); info("Abas prontas. Preencha a lista na aba de equipamentos: Código, Equipamento, Quantidade total."); }
-  catch (e) { info(e.message || "Sem conexão."); }
-});
+$("#btnPasta").addEventListener("click", () => { cfg.pastaId = idPasta($("#cPasta").value); LS.set("cfg2", cfg); planilhas = null; carregarPlanilhas(); });
+$("#btnPlAtualizar").addEventListener("click", carregarPlanilhas);
+$("#plFiltro").addEventListener("input", renderPlanilhas);
+$("#btnEntrar").addEventListener("click", () => entrar(false));
+$("#btnTrocar").addEventListener("click", () => entrar(true));
+$("#btnSair").addEventListener("click", sair);
+$("#btnAviso").addEventListener("click", () => entrar(false));
 $("#btnFila").addEventListener("click", () => {
   if (!fila.length) return toast("A fila já está vazia.");
-  if (confirm(`Apagar ${fila.length} leitura(s) que ainda não foram enviadas?`)) { fila = []; LS.set("fila", fila); atualizarFila(); }
+  if (confirm(`Apagar ${fila.length} leitura(s) que ainda não foram enviadas?`)) { fila = []; LS.set("fila2", fila); atualizarStatus(); }
 });
 
-window.addEventListener("online", enviarFila);
-window.addEventListener("offline", () => setStatus("off", "Sem conexão"));
+/* ---------- instalação (PWA) ---------- */
+let eventoInstalar = null;
+const instalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function atualizarInstalacao() {
+  const pode = !!eventoInstalar && !instalado();
+  $("#btnInstalar").classList.toggle("hidden", !pode);
+  $("#btnInstalarTopo").classList.toggle("hidden", !pode);
+  let t = "";
+  if (instalado()) t = "O app já está instalado neste aparelho.";
+  else if (/iPhone|iPad/.test(navigator.userAgent)) t = "No iPhone/iPad: toque em Compartilhar e depois em \u201cAdicionar à Tela de Início\u201d.";
+  else if (!eventoInstalar) t = "Se o botão de instalar não aparecer, use o menu do navegador (\u201cInstalar app\u201d ou \u201cAdicionar à tela inicial\u201d).";
+  $("#instInfo").textContent = t;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); eventoInstalar = e; atualizarInstalacao(); });
+window.addEventListener("appinstalled", () => { eventoInstalar = null; atualizarInstalacao(); toast("App instalado."); });
+async function instalar() { if (!eventoInstalar) return; eventoInstalar.prompt(); try { await eventoInstalar.userChoice; } catch {} eventoInstalar = null; atualizarInstalacao(); }
+$("#btnInstalar").addEventListener("click", instalar);
+$("#btnInstalarTopo").addEventListener("click", instalar);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+
+window.addEventListener("online", () => { atualizarStatus(); enviarFila(); });
+window.addEventListener("offline", atualizarStatus);
+setInterval(atualizarStatus, 30000);
 
 /* ---------- início ---------- */
-renderSessao(); atualizarFila();
-if (!cfg.url) { setStatus("", "Não configurado"); showTab("config"); }
-else { setStatus("", "Pronto"); showTab("ler"); testar(true); }
+renderSessao(); atualizarInstalacao(); carregarGIS().catch(() => {});
+(async () => {
+  if (!auth.email && !tokenValido() || !cfg.planilhaId) { showTab("config"); atualizarStatus(); return; }
+  showTab("ler"); atualizarStatus();
+  if (tokenValido()) { try { await prepararPlanilha(); enviarFila(); } catch (e) { toast(msgErro(e)); } }
+})();
 </script>
 </body>
 </html>
