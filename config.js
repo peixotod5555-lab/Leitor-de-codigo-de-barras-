@@ -7,7 +7,7 @@
  *            Se ficar vazio, o app lista as planilhas recentes da conta.
  */
 window.APP_CONFIG = {
-  CLIENT_ID: "COLE-AQUI-O-CLIENT-ID.apps.googleusercontent.com",
+  CLIENT_ID: "https://docs.google.com/spreadsheets/d/1lu5iHWGTGKvustkUjN9fhvqetYh33RkbkNQIuyjZgJM/edit?usp=drive_link",
   PASTA_ID: "",
   ABA_LISTA: "Lista",
   ABA_LEITURA: "Leitura recebida"
