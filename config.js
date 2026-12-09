@@ -8,7 +8,7 @@
  */
 window.APP_CONFIG = {
   CLIENT_ID: "218353649846-nsdptm3t8d0c3gspjb4tsimke38pqg79.apps.googleusercontent.com",
-  PASTA_ID: "1yb87yAXZMVlaPxRlHsxAkYDcIdK7F7tk?hl=pt-br",
+  PASTA_ID: "1yb87yAXZMVlaPxRlHsxAkYDcIdK7F7tk?hl",
   ABA_LISTA: "Lista com codigo",
   ABA_LEITURA: "Leitura recebida"
 };
