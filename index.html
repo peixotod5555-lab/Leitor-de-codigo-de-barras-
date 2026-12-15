@@ -259,6 +259,8 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
         <h2>Aplicativo</h2>
         <div class="row"><button id="btnInstalar" class="btn primary hidden" type="button">Instalar no aparelho</button></div>
         <p id="instInfo" class="hint"></p>
+        <p id="versaoApp" class="hint"></p>
+        <div class="row" style="margin-top:8px"><button id="btnAtualizarApp" class="btn" type="button">Forçar atualização do app</button></div>
         <p id="filaInfo" class="hint"></p>
         <div class="row" style="margin-top:8px"><button id="btnFila" class="btn" type="button">Limpar fila offline</button></div>
       </div>
@@ -1015,6 +1017,15 @@ window.addEventListener("appinstalled", () => { eventoInstalar = null; atualizar
 async function instalar() { if (!eventoInstalar) return; eventoInstalar.prompt(); try { await eventoInstalar.userChoice; } catch {} eventoInstalar = null; atualizarInstalacao(); }
 $("#btnInstalar").addEventListener("click", instalar);
 $("#btnInstalarTopo").addEventListener("click", instalar);
+const VERSAO_APP = "v6";
+$("#versaoApp").textContent = "Versão do app: " + VERSAO_APP;
+$("#btnAtualizarApp").addEventListener("click", async () => {
+  try {
+    if ("serviceWorker" in navigator) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
+    if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+  } catch {}
+  location.reload();
+});
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
 window.addEventListener("online", () => { atualizarStatus(); enviarFila(); });
