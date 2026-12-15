@@ -39,8 +39,8 @@ nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inheri
 nav button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.grid{display:grid;gap:14px}
-@media(min-width:860px){.grid.two{grid-template-columns:1.15fr 1fr}}
+.grid{display:grid;gap:14px;align-content:start}
+@media(min-width:860px){.grid.two{grid-template-columns:1.15fr 1fr;align-items:start}}
 h2{font-size:1rem;margin:0 0 10px;font-weight:600}
 label{display:block;font-size:.88rem;font-weight:500;margin:12px 0 4px}
 .hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
@@ -54,14 +54,14 @@ input[type=text],input[type=search]{width:100%;font:inherit;padding:11px 12px;bo
 .hidden{display:none!important}
 .banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 
-#resultado{border-left:8px solid var(--line);min-height:150px}
+#resultado{border-left:6px solid var(--line);padding:10px 14px}
 #resultado.ok{border-left-color:var(--ok);background:var(--ok-bg)}
 #resultado.warn{border-left-color:var(--warn);background:var(--warn-bg)}
 #resultado.bad{border-left-color:var(--bad);background:var(--bad-bg)}
-#resultado .nome{font-size:1.5rem;font-weight:600;line-height:1.2;margin:2px 0 6px;overflow-wrap:anywhere}
-#resultado .cod{font-family:var(--mono);font-size:.95rem;color:var(--muted);overflow-wrap:anywhere}
-#resultado .cont{font-size:1.15rem;font-weight:500;margin-top:8px}
-#resultado .sit{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:6px;font-size:.85rem;font-weight:600;background:var(--panel)}
+#resultado .nome{font-size:1.15rem;font-weight:600;line-height:1.25;margin:0 0 2px;overflow-wrap:anywhere}
+#resultado .cod{font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+#resultado .cont{font-size:1rem;font-weight:500;margin-top:4px}
+#resultado .sit{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;font-size:.8rem;font-weight:600;background:var(--panel)}
 #reader{width:100%;max-width:520px;margin:12px auto 0;border-radius:10px;overflow:hidden}
 #reader video{border-radius:10px}
 ul.lista{list-style:none;margin:0;padding:0}
@@ -87,10 +87,14 @@ ul.planilhas small{color:var(--muted);white-space:nowrap}
 select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
-.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:12px 8px;border-radius:8px;cursor:pointer}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:9px 8px;border-radius:8px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .seg button#modoBaixa[aria-pressed="true"]{background:var(--bad);color:var(--panel)}
-#cardModo.baixa{border-left:8px solid var(--bad);background:var(--bad-bg)}
+#cardModo{padding:10px}
+#cardModo.baixa{border-left:6px solid var(--bad);background:var(--bad-bg)}
+#cardModo .hint{margin:8px 0 0}
+#sessao{max-height:62vh;overflow:auto}
+.tbl td.grupo{font-weight:600;background:var(--bg);color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
 #sugestoes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .sug{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
 .sug small{color:var(--muted);white-space:nowrap}
@@ -135,7 +139,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
           <button id="modoLeitura" type="button" aria-pressed="true">Registrar leitura</button>
           <button id="modoBaixa" type="button" aria-pressed="false">Dar baixa</button>
         </div>
-        <p id="modoHint" class="hint">Cada leitura soma ao total conferido.</p>
+        <p id="modoHint" class="hint hidden"></p>
       </div>
 
       <div id="resultado" class="card" aria-live="polite">
@@ -150,7 +154,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
           <button id="btnRegistrar" class="btn primary" type="submit">Registrar</button>
         </form>
         <ul id="sugestoes"></ul>
-        <p class="hint">Digite o nome ou o código e escolha na lista. Para várias unidades de uma vez, escreva o código, o sinal de igual e o número (exemplo: <b>ABC123=5</b>). Leitores que funcionam como teclado são reconhecidos mesmo sem clicar no campo.</p>
+        <p class="hint">Digite o nome ou o código e escolha na lista. Para várias unidades de uma vez, escreva o código, o sinal de igual e o número (exemplo: <b>ABC123=5</b>); o app grava uma linha para cada unidade. Leitores que funcionam como teclado são reconhecidos mesmo sem clicar no campo.</p>
 
         <h2 style="margin-top:18px">Câmera</h2>
         <div class="row"><button id="btnCam" class="btn" type="button">Ligar câmera</button></div>
@@ -181,7 +185,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       </div>
       <p id="resumoInfo" class="hint"></p>
       <div class="scroll"><table class="tbl">
-        <thead><tr><th>Equipamento</th><th>Código</th><th style="text-align:right">Lidos / Total</th></tr></thead>
+        <thead><tr><th>Equipamento</th><th>Código</th><th style="text-align:right">Separados / Pedido</th></tr></thead>
         <tbody id="tbResumo"></tbody>
       </table></div>
     </div>
@@ -212,7 +216,7 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       <div class="card" id="cardPlanilha">
         <h2>Planilha</h2>
         <p id="plAtual" class="hint" style="margin-top:0"></p>
-        <p class="hint">Navegue pelas pastas e toque na planilha do evento. Por padrão o app usa a aba <b>Lista</b> (código, equipamento, quantidade total) e grava as leituras na aba <b>Leitura recebida</b>. Depois de escolher a planilha, você pode trocar as abas.</p>
+        <p class="hint">Navegue pelas pastas e toque na planilha do evento. Por padrão o app usa a aba <b>Lista</b> (ID, equipamento, separado, pedido, status) e grava as leituras na aba <b>Leitura recebida</b>. Depois de escolher a planilha, você pode trocar as abas.</p>
         <div class="row" style="margin-top:10px">
           <input id="plBusca" type="search" placeholder="Buscar por nome (em todo o Drive)" style="flex:1;min-width:180px">
           <button id="btnPlBuscar" class="btn" type="button">Buscar</button>
@@ -232,7 +236,8 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
           <select id="selAbaL"></select>
           <label for="selAbaR">Aba das leituras recebidas</label>
           <select id="selAbaR"></select>
-          <div class="row" style="margin-top:12px"><button id="btnOcultar" class="btn" type="button">Ocultar aba dos códigos</button></div>
+          <div class="row" style="margin-top:12px"><button id="btnFormulas" class="btn primary" type="button">Atualizar fórmulas na planilha</button><button id="btnOcultar" class="btn" type="button">Ocultar aba dos códigos</button></div>
+          <p class="hint">Colunas esperadas na aba dos códigos: A = ID (código de barras), B = equipamento, C = separado, D = pedido, E = status. As fórmulas deixam <b>Separado</b> e <b>Status</b> (FALTA, OK ou PASSOU) atualizando sozinhos a cada leitura ou baixa.</p>
           <p class="hint">A aba oculta continua funcionando no app. Para editar a lista direto no Google Sheets, toque em &ldquo;Mostrar aba dos códigos&rdquo;.</p>
         </div>
       </div>
@@ -517,7 +522,7 @@ async function metaPlanilha(id) {
 async function criarAbas(id, faltam) {
   await gfetch(`${SHEETS}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: faltam.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })) }) });
   const data = [];
-  if (faltam.includes(ABA_L)) data.push({ range: `'${ABA_L}'!A1:C1`, values: [["Código", "Equipamento", "Quantidade total"]] });
+  if (faltam.includes(ABA_L)) data.push({ range: `'${ABA_L}'!A1:E1`, values: [["ID", "Equipamento", "Separado", "Pedido", "Status"]] });
   if (faltam.includes(ABA_R)) data.push({ range: `'${ABA_R}'!A1:H1`, values: [["Data/Hora", "Código", "Equipamento", "Situação", "Dispositivo", "Usuário", "Tipo", "Quantidade"]] });
   await gfetch(`${SHEETS}/${id}/values:batchUpdate`, { method: "POST", body: JSON.stringify({ valueInputOption: "RAW", data }) });
 }
@@ -526,6 +531,23 @@ async function garantirCabecalhoLeituras() {
   const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${rng}`);
   if (!(r.values && r.values[0] && r.values[0][0]))
     await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${rng}?valueInputOption=RAW`, { method: "PUT", body: JSON.stringify({ values: [["Tipo", "Quantidade"]] }) });
+}
+async function aplicarFormulas(jaConfirmado) {
+  const L = `'${ABA_L}'`, R = `'${ABA_R}'`;
+  const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`${L}!A1:E`)}`);
+  const linhas = [];
+  (r.values || []).forEach((l, i) => { const c = String(l[0] == null ? "" : l[0]).trim(); if (c && c.toUpperCase() !== "ID") linhas.push(i + 1); });
+  if (!linhas.length) throw new ApiError("Não encontrei itens na aba dos códigos.");
+  if (!jaConfirmado && !confirm(`Isto vai trocar as colunas C (separado) e E (status) de ${linhas.length} linha(s) da aba “${ABA_L}” por fórmulas ligadas à aba “${ABA_R}”.\n\nContinuar?`)) return 0;
+  const data = [];
+  linhas.forEach(n => {
+    data.push({ range: `${L}!C${n}`, values: [[`=SUMIF(${R}!$B:$B,$A${n},${R}!$H:$H)`]] });
+    data.push({ range: `${L}!E${n}`, values: [[`=IF(D${n}="","",IF(C${n}<D${n},"FALTA",IF(C${n}=D${n},"OK","PASSOU")))`]] });
+  });
+  for (let i = 0; i < data.length; i += 200)
+    await gfetch(`${SHEETS}/${cfg.planilhaId}/values:batchUpdate`, { method: "POST", body: JSON.stringify({ valueInputOption: "USER_ENTERED", data: data.slice(i, i + 200) }) });
+  cfg.formulas = cfg.formulas || {}; cfg.formulas[cfg.planilhaId] = Date.now(); LS.set("cfg2", cfg);
+  return linhas.length;
 }
 async function escolherPlanilha(p) {
   $("#plInfo").textContent = `Abrindo \u201c${p.name}\u201d\u2026`;
@@ -547,6 +569,10 @@ async function escolherPlanilha(p) {
     if (manual) { $("#plInfo").textContent = "Escolha abaixo as abas desta planilha."; return; }
     await garantirCabecalhoLeituras();
     await atualizarCache();
+    if (!(cfg.formulas || {})[p.id] && cache.mapa.size &&
+        confirm("Quer que o app deixe as colunas SEPARADO e STATUS atualizando sozinhas na planilha (fórmulas ligadas à aba de leituras)?")) {
+      try { await aplicarFormulas(true); } catch (e) { toast(msgErro(e)); }
+    }
     toast(`Planilha “${p.name}” pronta.`);
     showTab("ler");
   } catch (e) { $("#plInfo").textContent = msgErro(e); }
@@ -560,41 +586,50 @@ async function prepararPlanilha() {
 
 /* ---------- leitura da planilha (lista e contagens) ---------- */
 async function atualizarCache() {
-  const q = new URLSearchParams();
-  q.append("ranges", `'${ABA_L}'!A2:C`); q.append("ranges", `'${ABA_R}'!B2:H`);
-  const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values:batchGet?${q}`);
+  const params = new URLSearchParams();
+  params.append("ranges", `'${ABA_L}'!A1:E`); params.append("ranges", `'${ABA_R}'!B2:H`);
+  const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values:batchGet?${params}`);
   const mapa = new Map(), counts = new Map();
-  ((r.valueRanges[0] || {}).values || []).forEach(l => {
-    const cod = String(l[0] == null ? "" : l[0]).trim(); if (!cod) return;
-    mapa.set(nk(cod), { codigo: cod, nome: String(l[1] || "").trim(), total: Number(String(l[2] || "0").replace(",", ".")) || 0 });
+  let grupo = "";
+  ((r.valueRanges[0] || {}).values || []).forEach((l, idx) => {
+    const cod = String(l[0] == null ? "" : l[0]).trim();
+    if (!cod) return;
+    if (cod.toUpperCase() === "ID") { grupo = String(l[1] || "").trim(); return; }   // linha de título da categoria
+    const total = Number(String(l[3] == null ? "" : l[3]).replace(",", ".")) || 0;   // coluna D = PEDIDO
+    mapa.set(nk(cod), { codigo: cod, nome: String(l[1] || "").trim(), total, grupo, linha: idx + 1 });
   });
   ((r.valueRanges[1] || {}).values || []).forEach(l => {
     const k = nk(l[0]); if (!k) return;
-    const n = Number(String(l[6] || "1").replace(",", ".")), q = Number.isFinite(n) && n > 0 ? n : 1;
-    counts.set(k, (counts.get(k) || 0) + (String(l[5] || "").trim().toLowerCase() === "baixa" ? -q : q));
+    const n = Math.abs(Number(String(l[6] == null || l[6] === "" ? "1" : l[6]).replace(",", "."))), qt = Number.isFinite(n) && n > 0 ? n : 1;
+    counts.set(k, (counts.get(k) || 0) + (String(l[5] || "").trim().toLowerCase() === "baixa" ? -qt : qt));
   });
   cache = { mapa, counts, t: Date.now() };
 }
 
 /* ---------- gravar leitura ---------- */
+const codCelula = s => /^(0|[1-9]\d{0,14})$/.test(s) ? Number(s) : txt(s);   // números puros viram número; o resto, texto
 async function gravar(item) {
   if (!cfg.planilhaId) throw new AuthError("Escolha a planilha nas Configurações.");
   if (!cache || Date.now() - cache.t > 10000) {
     try { await atualizarCache(); }
     catch (e) { if (!cache || e instanceof AuthError || (e instanceof ApiError && e.status !== 429 && e.status !== 503)) throw e; }
   }
-  const qtd = Math.max(1, Math.min(9999, parseInt(item.qtd, 10) || 1)), baixa = item.tipo === "Baixa";
+  const qtd = Math.max(1, Math.min(500, parseInt(item.qtd, 10) || 1)), baixa = item.tipo === "Baixa";
   const k = nk(item.codigo), it = cache.mapa.get(k), antes = cache.counts.get(k) || 0;
-  if (baixa && antes < qtd) throw new RegraError(antes <= 0 ? "Este item não tem leituras para dar baixa." : `Só há ${antes} leitura(s) deste item; não dá para dar baixa de ${qtd}.`);
+  if (baixa && antes < qtd) throw new RegraError(antes <= 0 ? "Este item não tem nada separado para dar baixa." : `Só há ${antes} separado(s) deste item; não dá para dar baixa de ${qtd}.`);
   const lidos = baixa ? antes - qtd : antes + qtd;
   let sit = baixa ? "Baixa" : "OK";
-  if (!baixa) { if (!it) sit = "Não cadastrado"; else if (it.total && lidos > it.total) sit = "Acima do total"; }
-  const linha = [fmtData(item.ts), txt(item.codigo), txt(it ? it.nome : ""), sit, txt(cfg.dispositivo), txt(auth.email), baixa ? "Baixa" : "Leitura", qtd];
+  if (!baixa) {
+    if (!it) sit = "Não cadastrado";
+    else if (it.total > 0 && lidos > it.total) sit = "Passou do pedido";
+    else if (it.total > 0 && lidos === it.total) sit = "Completo";
+  }
+  const linha = [fmtData(item.ts), codCelula(item.codigo), txt(it ? it.nome : ""), sit, txt(cfg.dispositivo), txt(auth.email), baixa ? "Baixa" : "Leitura", baixa ? -1 : 1];
   const rr = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A:H`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
-    { method: "POST", body: JSON.stringify({ values: [linha] }) });
-  const m = /!A(\d+)/.exec((rr.updates || {}).updatedRange || "");
+    { method: "POST", body: JSON.stringify({ values: Array.from({ length: qtd }, () => linha) }) });
+  const m = /!A(\d+)(?::[A-Z]+(\d+))?/.exec((rr.updates || {}).updatedRange || "");
   cache.counts.set(k, lidos);
-  return { linha: m ? +m[1] : null, codigo: item.codigo, equipamento: it ? it.nome : "", situacao: sit, lidos, total: it ? it.total : null, tipo: baixa ? "Baixa" : "Leitura", qtd };
+  return { linha: m ? +m[1] : null, fim: m ? +(m[2] || m[1]) : null, codigo: item.codigo, equipamento: it ? it.nome : "", situacao: sit, lidos, total: it ? it.total : null, tipo: baixa ? "Baixa" : "Leitura", qtd };
 }
 
 function mostrar(classe, nome, cod, cont, sit) {
@@ -604,7 +639,7 @@ function mostrar(classe, nome, cod, cont, sit) {
     h("div", { class: "nome" }, nome), cod ? h("div", { class: "cod" }, cod) : "",
     cont ? h("div", { class: "cont" }, cont) : "", sit ? h("span", { class: "sit" }, sit) : "");
 }
-const classeSit = s => s === "OK" || s === "Enviado" ? "ok" : s === "Acima do total" ? "bad" : "warn";
+const classeSit = s => ["OK", "Completo", "Enviado"].includes(s) ? "ok" : ["Passou do pedido", "Acima do total"].includes(s) ? "bad" : "warn";
 function addSessao(i) { sessao.unshift(i); sessao = sessao.slice(0, 40); renderSessao(); }
 function renderSessao() {
   const ul = $("#sessao"); ul.replaceChildren();
@@ -620,6 +655,7 @@ async function registrar(codigo, origem, extra) {
   codigo = String(codigo || "").trim();
   if (!codigo) return;
   const qtd = Math.max(1, parseInt(extra && extra.qtd, 10) || 1), tipo = modoBaixa ? "Baixa" : "Leitura";
+  if (qtd > 500) { toast("Máximo de 500 unidades por vez."); return; }
   const agora = Date.now();
   if (qtd === 1 && codigo === ultimo.codigo && agora - ultimo.t < (origem === "camera" ? 2500 : 400)) return;
   ultimo = { codigo, t: agora };
@@ -628,11 +664,11 @@ async function registrar(codigo, origem, extra) {
   mostrar("", "Enviando\u2026", codigo);
   try {
     const r = await gravar({ codigo, ts: agora, qtd, tipo });
-    ultimaLeitura = { linha: r.linha, codigo: r.codigo, tipo: r.tipo, qtd: r.qtd };
-    const base = r.total != null ? `Lidos ${r.lidos} de ${r.total}` : `Lidos ${r.lidos}`;
+    ultimaLeitura = { linha: r.linha, fim: r.fim, codigo: r.codigo, tipo: r.tipo, qtd: r.qtd };
+    const base = r.total ? `Separados ${r.lidos} de ${r.total}` : (r.total === 0 ? `Separados ${r.lidos} (sem pedido)` : `Separados ${r.lidos}`);
     const cont = r.tipo === "Baixa" ? `Baixa de ${r.qtd}. ${base}` : (r.qtd > 1 ? `+${r.qtd}. ${base}` : base);
     mostrar(classeSit(r.situacao), r.equipamento || "Código não cadastrado", r.codigo, cont, r.situacao);
-    beep(r.situacao === "OK" ? "ok" : "warn");
+    beep(["OK", "Completo"].includes(r.situacao) ? "ok" : "warn");
     addSessao({ codigo: r.codigo, nome: r.equipamento, situacao: r.situacao, qtd: r.qtd });
     atualizarStatus();
     if (fila.length) enviarFila();
@@ -670,10 +706,11 @@ $("#btnDesfazer").addEventListener("click", async () => {
   if (!ultimaLeitura) return;
   try {
     if (!meta) meta = await metaPlanilha(cfg.planilhaId);
-    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!B${ultimaLeitura.linha}`)}`);
-    const atual = ((v.values || [])[0] || [])[0];
-    if (nk(atual) !== nk(ultimaLeitura.codigo)) throw new ApiError("A planilha mudou; não foi possível desfazer.");
-    await gfetch(`${SHEETS}/${cfg.planilhaId}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: meta.abas.get(ABA_R), dimension: "ROWS", startIndex: ultimaLeitura.linha - 1, endIndex: ultimaLeitura.linha } } }] }) });
+    const ini = ultimaLeitura.linha, fim = ultimaLeitura.fim || ini;
+    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!B${ini}:B${fim}`)}`);
+    const col = (v.values || []).map(x => x[0]);
+    if (col.length !== fim - ini + 1 || col.some(x => nk(x) !== nk(ultimaLeitura.codigo))) throw new ApiError("A planilha mudou; não foi possível desfazer.");
+    await gfetch(`${SHEETS}/${cfg.planilhaId}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: meta.abas.get(ABA_R), dimension: "ROWS", startIndex: ini - 1, endIndex: fim } } }] }) });
     const k = nk(ultimaLeitura.codigo), qd = ultimaLeitura.qtd || 1;
     if (cache) cache.counts.set(k, (cache.counts.get(k) || 0) + (ultimaLeitura.tipo === "Baixa" ? qd : -qd));
     toast("Última leitura desfeita."); mostrar("", "Leitura desfeita", ultimaLeitura.codigo);
@@ -722,7 +759,7 @@ function definirModo(baixa) {
   modoBaixa = baixa;
   $("#modoLeitura").setAttribute("aria-pressed", String(!baixa)); $("#modoBaixa").setAttribute("aria-pressed", String(baixa));
   $("#cardModo").classList.toggle("baixa", baixa);
-  $("#modoHint").textContent = baixa ? "MODO BAIXA: cada leitura desconta do total conferido. Volte para \u201cRegistrar leitura\u201d quando terminar." : "Cada leitura soma ao total conferido.";
+  $("#modoHint").textContent = "MODO BAIXA: cada leitura desconta do total separado. Volte para \u201cRegistrar leitura\u201d quando terminar."; $("#modoHint").classList.toggle("hidden", !baixa);
   $("#btnRegistrar").textContent = baixa ? "Dar baixa" : "Registrar";
 }
 $("#modoLeitura").addEventListener("click", () => definirModo(false));
@@ -763,9 +800,9 @@ $("#btnCam").addEventListener("click", () => camLigada ? desligarCamera() : liga
 
 /* ---------- resumo ---------- */
 let ultimasLinhas = [];
-async function carregarResumo() {
+async function carregarResumo(silencioso) {
   if (!cfg.planilhaId) { $("#resumoInfo").textContent = "Escolha a planilha nas Configurações."; return; }
-  $("#resumoInfo").textContent = "Carregando\u2026";
+  if (!silencioso) $("#resumoInfo").textContent = "Carregando\u2026";
   try {
     await atualizarCache();
     const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A2:H`)}`);
@@ -780,13 +817,15 @@ function renderResumo() {
   let totalUn = 0, lidosUn = 0;
   const itens = [...cache.mapa.entries()].map(([k, i]) => ({ ...i, lidos: cache.counts.get(k) || 0 }));
   itens.forEach(i => { totalUn += i.total; lidosUn += Math.min(i.lidos, i.total); });
+  let gAtual = null;
   itens.filter(i => (!q || (i.nome + " " + i.codigo).toLowerCase().includes(q)) && (!so || i.lidos < i.total)).forEach(i => {
+    if (i.grupo !== gAtual) { gAtual = i.grupo; if (gAtual) tb.append(h("tr", {}, h("td", { colspan: "3", class: "grupo" }, gAtual))); }
     const pct = i.total ? Math.min(100, Math.round(i.lidos / i.total * 100)) : 0;
     const cls = i.lidos > i.total ? "over" : (i.total && i.lidos === i.total ? "full" : "");
     tb.append(h("tr", {}, h("td", {}, i.nome || "(sem nome)"), h("td", { class: "mono" }, i.codigo),
       h("td", { class: "num" }, `${i.lidos} / ${i.total}`, h("div", { class: "bar" }, h("i", { class: cls, style: `width:${pct}%` })))));
   });
-  $("#resumoInfo").textContent = `${itens.length} itens cadastrados \u2022 ${lidosUn} de ${totalUn} unidades conferidas`;
+  $("#resumoInfo").textContent = `${itens.length} itens \u2022 ${lidosUn} de ${totalUn} unidades separadas`;
   const desc = [...cache.counts.entries()].filter(([k, n]) => n > 0 && !cache.mapa.has(k));
   $("#cardDesc").classList.toggle("hidden", !desc.length);
   const ld = $("#listaDesc"); ld.replaceChildren();
@@ -796,7 +835,7 @@ function renderResumo() {
     h("div", {}, h("div", {}, (l[2] || "Não cadastrado") + (Number(l[7]) > 1 ? " \u00d7" + l[7] : "")), h("div", { class: "mono" }, (l[1] || "") + " \u2022 " + (l[0] || ""))),
     h("span", { class: "tag " + classeSit(l[3]) }, l[3] || ""))));
 }
-$("#btnAtualizar").addEventListener("click", carregarResumo);
+$("#btnAtualizar").addEventListener("click", () => carregarResumo());
 $("#filtro").addEventListener("input", renderResumo);
 $("#soPendentes").addEventListener("change", renderResumo);
 
@@ -874,6 +913,9 @@ async function mudarAbas() {
   try { await garantirCabecalhoLeituras(); await atualizarCache(); toast("Abas salvas."); atualizarStatus(); }
   catch (e) { toast(msgErro(e)); }
 }
+$("#btnFormulas").addEventListener("click", async () => {
+  try { const n = await aplicarFormulas(false); if (n) toast(`Fórmulas aplicadas em ${n} linha(s).`); } catch (e) { toast(msgErro(e)); }
+});
 $("#selAbaL").addEventListener("change", mudarAbas);
 $("#selAbaR").addEventListener("change", mudarAbas);
 $("#btnOcultar").addEventListener("click", async () => {
@@ -926,6 +968,10 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 window.addEventListener("online", () => { atualizarStatus(); enviarFila(); });
 window.addEventListener("offline", atualizarStatus);
 setInterval(atualizarStatus, 30000);
+setInterval(() => {
+  if (document.hidden || !navigator.onLine || !tokenValido() || !cfg.planilhaId) return;
+  if (abaAtual === "resumo") carregarResumo(true); else atualizarCache().catch(() => {});
+}, 20000);
 
 /* ---------- início ---------- */
 aplicarAbas(cfg.planilhaId); renderSessao(); atualizarInstalacao(); carregarGIS().catch(() => {});
