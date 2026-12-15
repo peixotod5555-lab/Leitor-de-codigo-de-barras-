@@ -54,14 +54,14 @@ input[type=text],input[type=search]{width:100%;font:inherit;padding:11px 12px;bo
 .hidden{display:none!important}
 .banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px}
 
-#resultado{border-left:6px solid var(--line);padding:10px 14px}
+#resultado{border-left:6px solid var(--line);padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center}
 #resultado.ok{border-left-color:var(--ok);background:var(--ok-bg)}
 #resultado.warn{border-left-color:var(--warn);background:var(--warn-bg)}
 #resultado.bad{border-left-color:var(--bad);background:var(--bad-bg)}
-#resultado .nome{font-size:1.15rem;font-weight:600;line-height:1.25;margin:0 0 2px;overflow-wrap:anywhere}
-#resultado .cod{font-family:var(--mono);font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
-#resultado .cont{font-size:1rem;font-weight:500;margin-top:4px}
-#resultado .sit{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;font-size:.8rem;font-weight:600;background:var(--panel)}
+#resultado .nome{font-size:1.02rem;font-weight:600;line-height:1.25;margin:0;grid-column:1;overflow-wrap:anywhere}
+#resultado .cod{font-family:var(--mono);font-size:.8rem;color:var(--muted);overflow-wrap:anywhere;grid-column:1/-1}
+#resultado .cont{font-size:.92rem;font-weight:500;margin:0;grid-column:1/-1}
+#resultado .sit{display:inline-block;margin:0;grid-column:2;grid-row:1;padding:2px 8px;border-radius:6px;font-size:.78rem;font-weight:600;background:var(--panel)}
 #reader{width:100%;max-width:520px;margin:12px auto 0;border-radius:10px;overflow:hidden}
 #reader video{border-radius:10px}
 ul.lista{list-style:none;margin:0;padding:0}
@@ -86,11 +86,13 @@ ul.planilhas small{color:var(--muted);white-space:nowrap}
 .scroll{overflow-x:auto}
 select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
-.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:9px 8px;border-radius:8px;cursor:pointer}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.92rem;font-weight:600;padding:6px 8px;border-radius:8px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .seg button#modoBaixa[aria-pressed="true"]{background:var(--bad);color:var(--panel)}
-#cardModo{padding:10px}
+#cardModo{padding:6px}
+#tab-ler .card{padding:12px 14px}
+#sessao li{padding:6px 0}
 #cardModo.baixa{border-left:6px solid var(--bad);background:var(--bad-bg)}
 #cardModo .hint{margin:8px 0 0}
 #sessao{max-height:62vh;overflow:auto}
@@ -236,8 +238,9 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
           <select id="selAbaL"></select>
           <label for="selAbaR">Aba das leituras recebidas</label>
           <select id="selAbaR"></select>
+          <label class="check"><input id="cHist" type="checkbox"> Guardar histórico de leituras e baixas (aba &ldquo;Histórico&rdquo;)</label>
           <div class="row" style="margin-top:12px"><button id="btnFormulas" class="btn primary" type="button">Atualizar fórmulas na planilha</button><button id="btnOcultar" class="btn" type="button">Ocultar aba dos códigos</button></div>
-          <p class="hint">Colunas esperadas na aba dos códigos: A = ID (código de barras), B = equipamento, C = separado, D = pedido, E = status. As fórmulas deixam <b>Separado</b> e <b>Status</b> (FALTA, OK ou PASSOU) atualizando sozinhos a cada leitura ou baixa.</p>
+          <p class="hint">Colunas esperadas na aba dos códigos: A = ID (código de barras), B = equipamento, C = separado, D = pedido, E = status. As fórmulas deixam <b>Separado</b> (conta as linhas da aba de leituras) e <b>Status</b> (FALTA, OK ou PASSOU) atualizando sozinhos. A baixa apaga a linha da aba de leituras; o histórico guarda tudo o que aconteceu.</p>
           <p class="hint">A aba oculta continua funcionando no app. Para editar a lista direto no Google Sheets, toque em &ldquo;Mostrar aba dos códigos&rdquo;.</p>
         </div>
       </div>
@@ -292,6 +295,7 @@ function aparelhoPadrao() {
 /* ---------- configuração e estado ---------- */
 const CF = window.APP_CONFIG || {};
 let ABA_L = CF.ABA_LISTA || "Lista", ABA_R = CF.ABA_LEITURA || "Leitura recebida";
+const ABA_H = CF.ABA_HISTORICO || "Histórico";
 const ESC_SHEETS = "https://www.googleapis.com/auth/spreadsheets";
 const ESC_DRIVE = "https://www.googleapis.com/auth/drive.metadata.readonly";
 const SCOPE = "openid https://www.googleapis.com/auth/userinfo.email " + ESC_SHEETS + " " + ESC_DRIVE;
@@ -523,14 +527,8 @@ async function criarAbas(id, faltam) {
   await gfetch(`${SHEETS}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: faltam.map(t => ({ addSheet: { properties: { title: t, gridProperties: { frozenRowCount: 1 } } } })) }) });
   const data = [];
   if (faltam.includes(ABA_L)) data.push({ range: `'${ABA_L}'!A1:E1`, values: [["ID", "Equipamento", "Separado", "Pedido", "Status"]] });
-  if (faltam.includes(ABA_R)) data.push({ range: `'${ABA_R}'!A1:H1`, values: [["Data/Hora", "Código", "Equipamento", "Situação", "Dispositivo", "Usuário", "Tipo", "Quantidade"]] });
+  if (faltam.includes(ABA_R)) data.push({ range: `'${ABA_R}'!A1:F1`, values: [["Data/Hora", "Código", "Equipamento", "Situação", "Dispositivo", "Usuário"]] });
   await gfetch(`${SHEETS}/${id}/values:batchUpdate`, { method: "POST", body: JSON.stringify({ valueInputOption: "RAW", data }) });
-}
-async function garantirCabecalhoLeituras() {
-  const rng = enc(`'${ABA_R}'!G1:H1`);
-  const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${rng}`);
-  if (!(r.values && r.values[0] && r.values[0][0]))
-    await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${rng}?valueInputOption=RAW`, { method: "PUT", body: JSON.stringify({ values: [["Tipo", "Quantidade"]] }) });
 }
 async function aplicarFormulas(jaConfirmado) {
   const L = `'${ABA_L}'`, R = `'${ABA_R}'`;
@@ -541,7 +539,7 @@ async function aplicarFormulas(jaConfirmado) {
   if (!jaConfirmado && !confirm(`Isto vai trocar as colunas C (separado) e E (status) de ${linhas.length} linha(s) da aba “${ABA_L}” por fórmulas ligadas à aba “${ABA_R}”.\n\nContinuar?`)) return 0;
   const data = [];
   linhas.forEach(n => {
-    data.push({ range: `${L}!C${n}`, values: [[`=SUMIF(${R}!$B:$B,$A${n},${R}!$H:$H)`]] });
+    data.push({ range: `${L}!C${n}`, values: [[`=COUNTIF(${R}!$B:$B,$A${n})`]] });
     data.push({ range: `${L}!E${n}`, values: [[`=IF(D${n}="","",IF(C${n}<D${n},"FALTA",IF(C${n}=D${n},"OK","PASSOU")))`]] });
   });
   for (let i = 0; i < data.length; i += 200)
@@ -567,7 +565,7 @@ async function escolherPlanilha(p) {
     meta = m; cache = null;
     renderAbas(); renderNavegador(); atualizarStatus();
     if (manual) { $("#plInfo").textContent = "Escolha abaixo as abas desta planilha."; return; }
-    await garantirCabecalhoLeituras();
+    await prepararHistorico(p.id);
     await atualizarCache();
     if (!(cfg.formulas || {})[p.id] && cache.mapa.size &&
         confirm("Quer que o app deixe as colunas SEPARADO e STATUS atualizando sozinhas na planilha (fórmulas ligadas à aba de leituras)?")) {
@@ -587,7 +585,7 @@ async function prepararPlanilha() {
 /* ---------- leitura da planilha (lista e contagens) ---------- */
 async function atualizarCache() {
   const params = new URLSearchParams();
-  params.append("ranges", `'${ABA_L}'!A1:E`); params.append("ranges", `'${ABA_R}'!B2:H`);
+  params.append("ranges", `'${ABA_L}'!A1:E`); params.append("ranges", `'${ABA_R}'!B2:B`);
   const r = await gfetch(`${SHEETS}/${cfg.planilhaId}/values:batchGet?${params}`);
   const mapa = new Map(), counts = new Map();
   let grupo = "";
@@ -598,16 +596,57 @@ async function atualizarCache() {
     const total = Number(String(l[3] == null ? "" : l[3]).replace(",", ".")) || 0;   // coluna D = PEDIDO
     mapa.set(nk(cod), { codigo: cod, nome: String(l[1] || "").trim(), total, grupo, linha: idx + 1 });
   });
-  ((r.valueRanges[1] || {}).values || []).forEach(l => {
-    const k = nk(l[0]); if (!k) return;
-    const n = Math.abs(Number(String(l[6] == null || l[6] === "" ? "1" : l[6]).replace(",", "."))), qt = Number.isFinite(n) && n > 0 ? n : 1;
-    counts.set(k, (counts.get(k) || 0) + (String(l[5] || "").trim().toLowerCase() === "baixa" ? -qt : qt));
-  });
+  ((r.valueRanges[1] || {}).values || []).forEach(l => { const k = nk(l[0]); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
   cache = { mapa, counts, t: Date.now() };
 }
 
 /* ---------- gravar leitura ---------- */
 const codCelula = s => /^(0|[1-9]\d{0,14})$/.test(s) ? Number(s) : txt(s);   // números puros viram número; o resto, texto
+async function gidAba(nome) {
+  if (!meta || !meta.abas.has(nome)) meta = await metaPlanilha(cfg.planilhaId);
+  const g = meta.abas.get(nome);
+  if (g == null) throw new ApiError(`Aba “${nome}” não encontrada.`, 400);
+  return g;
+}
+const linhaLeitura = (item, it, sit) => [fmtData(item.ts), codCelula(item.codigo), txt(it ? it.nome : ""), sit, txt(cfg.dispositivo), txt(auth.email)];
+async function anexarLeituras(item, it, sit, qtd) {
+  const rr = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A:F`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    { method: "POST", body: JSON.stringify({ values: Array.from({ length: qtd }, () => linhaLeitura(item, it, sit)) }) });
+  const m = /!A(\d+)(?::[A-Z]+(\d+))?/.exec((rr.updates || {}).updatedRange || "");
+  return { linha: m ? +m[1] : null, fim: m ? +(m[2] || m[1]) : null };
+}
+async function removerLeituras(codigo, qtd) {
+  const k = nk(codigo);
+  const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!B2:B`)}`);
+  const col = v.values || [], achadas = [];
+  for (let i = col.length - 1; i >= 0 && achadas.length < qtd; i--) if (nk((col[i] || [])[0]) === k) achadas.push(i + 2);   // as mais recentes, de baixo para cima
+  if (achadas.length < qtd) throw new RegraError(achadas.length ? `Só há ${achadas.length} leitura(s) deste item na aba; não dá para dar baixa de ${qtd}.` : "Este item não tem nada separado para dar baixa.");
+  const gid = await gidAba(ABA_R);
+  await gfetch(`${SHEETS}/${cfg.planilhaId}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: achadas.map(r => ({ deleteDimension: { range: { sheetId: gid, dimension: "ROWS", startIndex: r - 1, endIndex: r } } })) }) });
+}
+async function historico(acao, item, it, qtd) {
+  if (!(cfg.hist || {})[cfg.planilhaId]) return;
+  try {
+    await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_H}'!A:G`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+      { method: "POST", body: JSON.stringify({ values: [[fmtData(item.ts || Date.now()), acao, codCelula(item.codigo), txt(it ? it.nome : ""), qtd, txt(cfg.dispositivo), txt(auth.email)]] }) });
+  } catch {}
+}
+async function criarAbaHistorico() {
+  const id = cfg.planilhaId;
+  if (!meta) meta = await metaPlanilha(id);
+  if (meta.abas.has(ABA_H)) return;
+  await gfetch(`${SHEETS}/${id}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ addSheet: { properties: { title: ABA_H, gridProperties: { frozenRowCount: 1 } } } }] }) });
+  await gfetch(`${SHEETS}/${id}/values/${enc(`'${ABA_H}'!A1:G1`)}?valueInputOption=RAW`, { method: "PUT", body: JSON.stringify({ values: [["Data/Hora", "Ação", "ID", "Equipamento", "Quantidade", "Dispositivo", "Usuário"]] }) });
+  meta = await metaPlanilha(id);
+}
+async function prepararHistorico(id) {
+  cfg.hist = cfg.hist || {};
+  if (cfg.hist[id] === undefined) {
+    cfg.hist[id] = confirm(`Quer guardar também um histórico de todas as leituras e baixas, numa aba “${ABA_H}”?\n\nA aba “${ABA_R}” mostra só o que está separado agora; o histórico guarda tudo o que aconteceu.`);
+    LS.set("cfg2", cfg);
+  }
+  if (cfg.hist[id]) await criarAbaHistorico();
+}
 async function gravar(item) {
   if (!cfg.planilhaId) throw new AuthError("Escolha a planilha nas Configurações.");
   if (!cache || Date.now() - cache.t > 10000) {
@@ -616,20 +655,21 @@ async function gravar(item) {
   }
   const qtd = Math.max(1, Math.min(500, parseInt(item.qtd, 10) || 1)), baixa = item.tipo === "Baixa";
   const k = nk(item.codigo), it = cache.mapa.get(k), antes = cache.counts.get(k) || 0;
-  if (baixa && antes < qtd) throw new RegraError(antes <= 0 ? "Este item não tem nada separado para dar baixa." : `Só há ${antes} separado(s) deste item; não dá para dar baixa de ${qtd}.`);
-  const lidos = baixa ? antes - qtd : antes + qtd;
-  let sit = baixa ? "Baixa" : "OK";
-  if (!baixa) {
+  let sit = "Baixa", pos = { linha: null, fim: null }, lidos;
+  if (baixa) {
+    await removerLeituras(item.codigo, qtd);          // apaga da aba de leituras as linhas mais recentes desse item
+    lidos = Math.max(0, antes - qtd);
+  } else {
+    lidos = antes + qtd;
+    sit = "OK";
     if (!it) sit = "Não cadastrado";
     else if (it.total > 0 && lidos > it.total) sit = "Passou do pedido";
     else if (it.total > 0 && lidos === it.total) sit = "Completo";
+    pos = await anexarLeituras(item, it, sit, qtd);
   }
-  const linha = [fmtData(item.ts), codCelula(item.codigo), txt(it ? it.nome : ""), sit, txt(cfg.dispositivo), txt(auth.email), baixa ? "Baixa" : "Leitura", baixa ? -1 : 1];
-  const rr = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A:H`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
-    { method: "POST", body: JSON.stringify({ values: Array.from({ length: qtd }, () => linha) }) });
-  const m = /!A(\d+)(?::[A-Z]+(\d+))?/.exec((rr.updates || {}).updatedRange || "");
+  await historico(baixa ? "Baixa" : "Leitura", item, it, qtd);
   cache.counts.set(k, lidos);
-  return { linha: m ? +m[1] : null, fim: m ? +(m[2] || m[1]) : null, codigo: item.codigo, equipamento: it ? it.nome : "", situacao: sit, lidos, total: it ? it.total : null, tipo: baixa ? "Baixa" : "Leitura", qtd };
+  return { linha: pos.linha, fim: pos.fim, codigo: item.codigo, equipamento: it ? it.nome : "", situacao: sit, lidos, total: it ? it.total : null, tipo: baixa ? "Baixa" : "Leitura", qtd };
 }
 
 function mostrar(classe, nome, cod, cont, sit) {
@@ -647,7 +687,7 @@ function renderSessao() {
     h("div", {}, h("div", {}, (i.nome || "Não cadastrado") + (i.qtd > 1 ? " \u00d7" + i.qtd : "")), h("div", { class: "mono" }, i.codigo)),
     h("span", { class: "tag " + (i.fila ? "warn" : classeSit(i.situacao)) }, i.fila ? "Na fila" : i.situacao))));
   $("#sessaoVazia").classList.toggle("hidden", sessao.length > 0);
-  $("#btnDesfazer").disabled = !(ultimaLeitura && ultimaLeitura.linha);
+  $("#btnDesfazer").disabled = !ultimaLeitura;
 }
 
 let modoBaixa = false;
@@ -704,16 +744,23 @@ async function enviarFila() {
 
 $("#btnDesfazer").addEventListener("click", async () => {
   if (!ultimaLeitura) return;
+  const u = ultimaLeitura, k = nk(u.codigo), it = cache && cache.mapa.get(k), qd = u.qtd || 1;
   try {
-    if (!meta) meta = await metaPlanilha(cfg.planilhaId);
-    const ini = ultimaLeitura.linha, fim = ultimaLeitura.fim || ini;
-    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!B${ini}:B${fim}`)}`);
-    const col = (v.values || []).map(x => x[0]);
-    if (col.length !== fim - ini + 1 || col.some(x => nk(x) !== nk(ultimaLeitura.codigo))) throw new ApiError("A planilha mudou; não foi possível desfazer.");
-    await gfetch(`${SHEETS}/${cfg.planilhaId}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: meta.abas.get(ABA_R), dimension: "ROWS", startIndex: ini - 1, endIndex: fim } } }] }) });
-    const k = nk(ultimaLeitura.codigo), qd = ultimaLeitura.qtd || 1;
-    if (cache) cache.counts.set(k, (cache.counts.get(k) || 0) + (ultimaLeitura.tipo === "Baixa" ? qd : -qd));
-    toast("Última leitura desfeita."); mostrar("", "Leitura desfeita", ultimaLeitura.codigo);
+    if (u.tipo === "Baixa") {
+      await anexarLeituras({ codigo: u.codigo, ts: Date.now() }, it, "OK", qd);      // devolve as linhas apagadas
+      if (cache) cache.counts.set(k, (cache.counts.get(k) || 0) + qd);
+      await historico("Desfez baixa", { codigo: u.codigo }, it, qd);
+    } else {
+      const ini = u.linha, fim = u.fim || ini;
+      const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!B${ini}:B${fim}`)}`);
+      const col = (v.values || []).map(x => x[0]);
+      if (col.length !== fim - ini + 1 || col.some(x => nk(x) !== k)) throw new ApiError("A planilha mudou; não foi possível desfazer.");
+      const gid = await gidAba(ABA_R);
+      await gfetch(`${SHEETS}/${cfg.planilhaId}:batchUpdate`, { method: "POST", body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: gid, dimension: "ROWS", startIndex: ini - 1, endIndex: fim } } }] }) });
+      if (cache) cache.counts.set(k, Math.max(0, (cache.counts.get(k) || 0) - qd));
+      await historico("Desfez leitura", { codigo: u.codigo }, it, qd);
+    }
+    toast("Última ação desfeita."); mostrar("", "Ação desfeita", u.codigo);
     sessao.shift(); ultimaLeitura = null; renderSessao();
   } catch (e) { toast(msgErro(e)); }
 });
@@ -805,7 +852,7 @@ async function carregarResumo(silencioso) {
   if (!silencioso) $("#resumoInfo").textContent = "Carregando\u2026";
   try {
     await atualizarCache();
-    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A2:H`)}`);
+    const v = await gfetch(`${SHEETS}/${cfg.planilhaId}/values/${enc(`'${ABA_R}'!A2:F`)}`);
     ultimasLinhas = (v.values || []).slice(-20).reverse();
     renderResumo(); atualizarStatus();
   } catch (e) { $("#resumoInfo").textContent = msgErro(e); }
@@ -901,6 +948,7 @@ function renderAbas() {
     sel.value = nomes.includes(atual) ? atual : "";
   };
   preencher($("#selAbaL"), ABA_L); preencher($("#selAbaR"), ABA_R);
+  $("#cHist").checked = !!(cfg.hist || {})[cfg.planilhaId];
   $("#btnOcultar").textContent = meta.ocultas.has(ABA_L) ? "Mostrar aba dos códigos" : "Ocultar aba dos códigos";
   $("#btnOcultar").disabled = !meta.abas.has(ABA_L);
 }
@@ -910,11 +958,15 @@ async function mudarAbas() {
   if (l === r) { toast("Escolha abas diferentes para a lista e para as leituras."); return; }
   cfg.abas = cfg.abas || {}; cfg.abas[cfg.planilhaId] = { lista: l, leit: r }; LS.set("cfg2", cfg);
   aplicarAbas(cfg.planilhaId); cache = null; renderAbas();
-  try { await garantirCabecalhoLeituras(); await atualizarCache(); toast("Abas salvas."); atualizarStatus(); }
+  try { await atualizarCache(); toast("Abas salvas."); atualizarStatus(); }
   catch (e) { toast(msgErro(e)); }
 }
 $("#btnFormulas").addEventListener("click", async () => {
   try { const n = await aplicarFormulas(false); if (n) toast(`Fórmulas aplicadas em ${n} linha(s).`); } catch (e) { toast(msgErro(e)); }
+});
+$("#cHist").addEventListener("change", async () => {
+  cfg.hist = cfg.hist || {}; cfg.hist[cfg.planilhaId] = $("#cHist").checked; LS.set("cfg2", cfg);
+  if ($("#cHist").checked) { try { await criarAbaHistorico(); renderAbas(); toast(`Histórico ligado (aba “${ABA_H}”).`); } catch (e) { toast(msgErro(e)); } }
 });
 $("#selAbaL").addEventListener("change", mudarAbas);
 $("#selAbaR").addEventListener("change", mudarAbas);
