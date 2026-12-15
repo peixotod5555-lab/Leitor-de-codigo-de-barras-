@@ -1,6 +1,6 @@
 /* Service worker: guarda os arquivos do app para abrir sem internet.
  * Mude VERSAO quando publicar uma atualização, para forçar o recarregamento. */
-const VERSAO = "v1";
+const VERSAO = "v3";
 const CACHE = "leitor-" + VERSAO;
 const ARQUIVOS = [
   "./", "./index.html", "./config.js", "./manifest.webmanifest",
